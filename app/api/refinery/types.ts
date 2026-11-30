@@ -99,6 +99,7 @@ export interface Disconnects1h {
 export interface UpstreamStats extends RealtimeStats {
   users: number;
   workers: number;
+  /** All active orders, including sinks. */
   orders: number;
   pending: number;
   disconnected: number;
@@ -138,6 +139,9 @@ export interface RouterStatus {
   target_hashrate: number;
   deficit_hashrate: number;
   surplus_hashrate: number;
+  /** Active bucket orders. Sink orders are excluded; see upstream.orders for all active orders. */
+  bucket_order_count: number;
+  /** Active, unfulfilled bucket orders whose measured hashrate is below target. */
   starving_order_count: number;
   upstream: UpstreamStats;
   downstream: DownstreamStats;
@@ -169,6 +173,8 @@ export interface OrderSummary {
   hashrate: number;
   delivered_hash_days: number;
   best_share: number | null;
+  /** Tap that spawned this order, or null when the order was created directly. */
+  tap_id: number | null;
 }
 
 export interface OrderDetail {
@@ -184,6 +190,8 @@ export interface OrderDetail {
   hash_price: number | null;
   payment_address: string | null;
   payment_amount: number | null;
+  /** Tap that spawned this order, or null when the order was created directly. */
+  tap_id: number | null;
   txids: string[];
   created_at: number;
   created_at_height: number | null;
@@ -215,6 +223,40 @@ export interface OrderResponse {
   payment_address: string;
   payment_amount: number;
   hash_price: number;
+}
+
+export type TapStatus = 'active' | 'cancelled';
+
+/** A tap is a reusable payment address; each confirmed deposit becomes an order. */
+export interface TapRequest {
+  upstream_target: UpstreamTarget;
+}
+
+export interface TapResponse {
+  tap_id: number;
+  payment_address: string;
+  upstream_target: UpstreamTarget;
+}
+
+export interface TapSummary {
+  id: number;
+  status: TapStatus;
+  endpoint: string;
+  username: string;
+  payment_address: string;
+  /** Number of orders spawned by confirmed deposits to this tap. */
+  order_count: number;
+}
+
+export interface TapDetail {
+  id: number;
+  status: TapStatus;
+  upstream_target: UpstreamTarget;
+  payment_address: string;
+  created_at: number;
+  created_at_height: number;
+  /** Order ids spawned by this tap, ascending. */
+  orders: number[];
 }
 
 /** A used-capacity sample recorded by the local router capacity collector. */

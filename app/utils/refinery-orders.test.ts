@@ -15,6 +15,7 @@ function order(id: number): OrderSummary {
     hashrate: id,
     delivered_hash_days: 0,
     best_share: null,
+    tap_id: null,
   };
 }
 

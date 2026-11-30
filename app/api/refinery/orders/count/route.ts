@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 // Same caching rationale as the orders list: polling clients share one fetch.
 const TTL_MS = 10_000;
-const QUERY_PARAMS = ['address', 'status', 'review', 'search', 'kind'];
+const QUERY_PARAMS = ['address', 'status', 'review', 'search', 'kind', 'tap_id'];
 
 export async function GET(request: NextRequest) {
   const routerBase = process.env.ROUTER_API_URL;

@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 // never multiplies into router load.
 const TTL_MS = 10_000;
 const PAGE_HEADERS = ['x-limit', 'x-next-cursor'];
-const QUERY_PARAMS = ['address', 'status', 'review', 'search', 'kind', 'limit', 'cursor'];
+const QUERY_PARAMS = ['address', 'status', 'review', 'search', 'kind', 'tap_id', 'limit', 'cursor'];
 
 export async function GET(request: NextRequest) {
   const routerBase = process.env.ROUTER_API_URL;

@@ -28,12 +28,12 @@ const ENDPOINTS: EndpointDoc[] = [
     method: 'GET',
     path: '/status',
     description:
-      'Returns the current router status: hashprice, total and used capacity, whether order creation is halted, whether pace routing is enabled, and aggregate upstream/downstream mining stats.',
+      'Returns the current router status: hashprice, total and used capacity, whether order creation is halted, whether pace routing is enabled, active order counts, and aggregate upstream/downstream mining stats.',
     details: (
       <div className="mt-4 space-y-1 text-sm text-foreground">
         <p><code className="font-mono text-xs">hash_price</code> is the current quote in sats/PHd; <code className="font-mono text-xs">hash_value</code> is the base before premium and <code className="font-mono text-xs">difficulty_multiplier</code>.</p>
-        <p><code className="font-mono text-xs">target_hashrate</code>, <code className="font-mono text-xs">deficit_hashrate</code>, and <code className="font-mono text-xs">surplus_hashrate</code> are aggregate targets/under/over in H/s. <code className="font-mono text-xs">starving_order_count</code> counts active unfulfilled orders below target; capacity fields are in Hd.</p>
-        <p><code className="font-mono text-xs">block_count</code>/<code className="font-mono text-xs">recent_blocks</code> are router-recorded blocks, not chain height. <code className="font-mono text-xs">wallet.synced</code> and <code className="font-mono text-xs">halt</code> control order creation. <code className="font-mono text-xs">pace</code> controls routing: when enabled, connections that arrive after every open bucket reaches its target spill to sink orders instead of overfilling buckets. <code className="font-mono text-xs">git_commit</code> is the deployed build.</p>
+        <p><code className="font-mono text-xs">target_hashrate</code>, <code className="font-mono text-xs">deficit_hashrate</code>, and <code className="font-mono text-xs">surplus_hashrate</code> are aggregate targets/under/over in H/s. <code className="font-mono text-xs">bucket_order_count</code> counts active bucket orders; <code className="font-mono text-xs">starving_order_count</code> counts active unfulfilled bucket orders below target. Capacity fields are in Hd.</p>
+        <p><code className="font-mono text-xs">upstream.orders</code> counts all active orders, including sinks, and upstream/downstream traffic includes sink traffic. <code className="font-mono text-xs">block_count</code>/<code className="font-mono text-xs">recent_blocks</code> are router-recorded blocks, not chain height. <code className="font-mono text-xs">wallet.synced</code> and <code className="font-mono text-xs">halt</code> control order creation. <code className="font-mono text-xs">pace</code> controls routing: when enabled, connections that arrive after every open bucket reaches its target spill to sink orders instead of overfilling buckets. <code className="font-mono text-xs">git_commit</code> is the deployed build.</p>
       </div>
     ),
     curl: `curl -s ${BASE_URL}/status`,
@@ -52,6 +52,7 @@ const ENDPOINTS: EndpointDoc[] = [
   "target_hashrate": 300000000000000,
   "deficit_hashrate": 242660823167963.25,
   "surplus_hashrate": 2409028380977510,
+  "bucket_order_count": 4,
   "starving_order_count": 1,
   "upstream": {
     "users": 4,
