@@ -9,8 +9,11 @@ import parasiteLogo from '@/public/parasite-white.png';
 import ErrorModal from './modals/ErrorModal';
 import ConnectButton from './ConnectButton';
 import AuctionButton from './AuctionButton';
+import { AuctionInfo, isLive } from './auction/utils';
 import { useWallet } from '@/app/hooks/useWallet';
 import { formatAddress } from '@/app/utils/formatters';
+
+const AUCTION_POLL_MS = 30_000;
 
 interface NavigationProps {
   address?: string;
@@ -32,6 +35,7 @@ export default function Navigation({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchExpanded, setSearchExpanded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hasLiveAuction, setHasLiveAuction] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -123,6 +127,49 @@ export default function Navigation({
       document.body.style.overflow = '';
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let running = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const tick = async () => {
+      clearTimeout(timer);
+      if (cancelled || running || document.visibilityState === 'hidden') return;
+      running = true;
+
+      try {
+        const response = await fetch('/api/dispenser/auctions', { cache: 'no-store' });
+        if (response.ok) {
+          const auctions: AuctionInfo[] = await response.json();
+          if (!cancelled) {
+            setHasLiveAuction(Array.isArray(auctions) && auctions.some(isLive));
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching auctions:', error);
+      } finally {
+        running = false;
+        if (!cancelled && document.visibilityState === 'visible') {
+          timer = setTimeout(tick, AUCTION_POLL_MS);
+        }
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+      }
+    };
+
+    tick();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   // Close the drawer when growing past the mobile breakpoint (e.g. rotating
   // a tablet), so scroll never stays locked on a hidden drawer.
@@ -336,7 +383,7 @@ export default function Navigation({
                 >
                   Refinery
                 </Link>
-                <AuctionButton />
+                {hasLiveAuction && <AuctionButton />}
               </div>
               {/* z-50 keeps the X above the drawer (z-40) and backdrop
                   (z-30); the logo stays behind them. */}
@@ -411,10 +458,12 @@ export default function Navigation({
         >
           Refinery
         </Link>
-        <AuctionButton
-          className="btn-auction block w-full text-left px-4 py-3 text-sm font-medium hover:bg-foreground/5 border-t border-border"
-          onClick={() => setMenuOpen(false)}
-        />
+        {hasLiveAuction && (
+          <AuctionButton
+            className="btn-auction block w-full text-left px-4 py-3 text-sm font-medium hover:bg-foreground/5 border-t border-border"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
         {isConnected && walletAddress ? (
           <>
             <button

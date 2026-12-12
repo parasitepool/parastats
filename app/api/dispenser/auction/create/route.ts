@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { fetch } from '@/lib/http-client';
+import { invalidateRouteCache } from '@/lib/route-cache';
 
 export async function POST(request: Request) {
   try {
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
       return NextResponse.json(data, { status: response.status });
     }
 
+    invalidateRouteCache(['dispenser:auctions']);
     return NextResponse.json(data);
   } catch (error) {
     console.error("Error creating auction:", error);
